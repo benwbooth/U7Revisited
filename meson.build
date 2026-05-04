@@ -25,23 +25,26 @@ elif cpp.get_id() == 'gcc' or cpp.get_id() == 'clang'
   add_project_arguments('-Wno-conversion', language: 'cpp')
 endif
 
-cmake = import('cmake')
-
 dependencies = []
 
-raylib_options = cmake.subproject_options()
-raylib_options.add_cmake_defines({
-     'BUILD_EXAMPLES': 'OFF',
-     'GLFW_LIBRARY_TYPE': 'OBJECT',
-     'CMAKE_POLICY_VERSION_MINIMUM': '3.5',
-     'PLATFORM': 'Desktop',
-})
+# Prefer a system raylib (pkg-config) when available; fall back to building
+# raylib 5.0 from the meson cmake subproject otherwise.
+raylib_dep = dependency('raylib', required: false)
+if not raylib_dep.found()
+  cmake = import('cmake')
+  raylib_options = cmake.subproject_options()
+  raylib_options.add_cmake_defines({
+       'BUILD_EXAMPLES': 'OFF',
+       'GLFW_LIBRARY_TYPE': 'OBJECT',
+       'CMAKE_POLICY_VERSION_MINIMUM': '3.5',
+       'PLATFORM': 'Desktop',
+  })
+  raylib_subproject = cmake.subproject('raylib', options: raylib_options)
+  raylib_dep = raylib_subproject.dependency('raylib')
+endif
+dependencies += raylib_dep
 
-# setup raylib dependency
-raylib_subproject = cmake.subproject('raylib', options: raylib_options)
-dependencies += raylib_subproject.dependency('raylib')
-
-raylib_external_include = include_directories('ThirdParty/raylib/external')
+raylib_external_include = include_directories('ThirdParty/raylib/external/include')
 dependencies += declare_dependency(include_directories: raylib_external_include)
 
 # declare the lua dependency referencing the bundled version
@@ -119,6 +122,7 @@ sources = files(
            'Source/Geist/Gui.cpp',
            'Source/Geist/GuiElements.cpp',
            'Source/Geist/GuiManager.cpp',
+           'Source/Geist/InputSystem.cpp',
            'Source/Geist/IO.cpp',
            'Source/Geist/Logging.cpp',
            'Source/Geist/ParticleSystem.cpp',
@@ -127,6 +131,7 @@ sources = files(
            'Source/Geist/ResourceManager.cpp',
            'Source/Geist/RNG.cpp',
            'Source/Geist/ScriptingSystem.cpp',
+           'Source/Geist/SoundSystem.cpp',
            'Source/Geist/StateMachine.cpp',
            'Source/Geist/TooltipSystem.cpp',
 
@@ -143,6 +148,7 @@ sources = files(
            'Source/NpcListWindow.cpp',
            'Source/OptionsState.cpp',
            'Source/PathfindingSystem.cpp',
+           'Source/PatreonVillageState.cpp',
            'Source/ShapeData.cpp',
            'Source/ShapeEditorState.cpp',
            'Source/Terrain.cpp',
@@ -178,20 +184,42 @@ ghost_sources = files(
            'Source/Ghost/FileChooserState.cpp',
            'Source/Ghost/GhostSerializer.cpp',
            'Source/Ghost/GhostWindow.cpp',
+
+           'Source/AskState.cpp',
+           'Source/GameSerializer.cpp',
+           'Source/GumpManager.cpp',
+           'Source/LoadSaveState.cpp',
+           'Source/MainState.cpp',
+           'Source/NpcListWindow.cpp',
+           'Source/PathfindingSystem.cpp',
+           'Source/ShapeData.cpp',
+           'Source/Terrain.cpp',
+           'Source/U7Globals.cpp',
+           'Source/U7Gump.cpp',
+           'Source/U7GumpMinimap.cpp',
+           'Source/U7GumpPaperdoll.cpp',
+           'Source/U7GumpSpellbook.cpp',
+           'Source/U7GumpStats.cpp',
+           'Source/U7Object.cpp',
+           'Source/U7Player.cpp',
 )
 
 ghost_geist_sources = files(
+           'Source/Geist/BaseUnits.cpp',
            'Source/Geist/Config.cpp',
            'Source/Geist/Engine.cpp',
            'Source/Geist/Globals.cpp',
            'Source/Geist/Gui.cpp',
            'Source/Geist/GuiElements.cpp',
+           'Source/Geist/InputSystem.cpp',
            'Source/Geist/IO.cpp',
            'Source/Geist/Logging.cpp',
            'Source/Geist/Primitives.cpp',
            'Source/Geist/RaylibModel.cpp',
            'Source/Geist/ResourceManager.cpp',
+           'Source/Geist/RNG.cpp',
            'Source/Geist/ScriptingSystem.cpp',
+           'Source/Geist/SoundSystem.cpp',
            'Source/Geist/StateMachine.cpp',
 )
 
