@@ -19,6 +19,10 @@ ghostlog.txt
 /subprojects/raylib/
 /subprojects/packagecache/
 /subprojects/.wraplock
+
+# Nix flake build output
+/result
+/result-*
 *.o
 *.d
 liblua.a
