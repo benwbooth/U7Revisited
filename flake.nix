@@ -13,7 +13,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, flake-utils, raylib-src }:
+  outputs = inputs@{ self, nixpkgs, flake-utils, raylib-src }:
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs { inherit system; };
@@ -50,6 +50,12 @@
         ];
       in {
         devShells.default = pkgs.mkShell {
+          FLAKE_INPUTS = builtins.concatStringsSep ":" (
+            map (input: input.outPath) (
+              builtins.attrValues (builtins.removeAttrs inputs [ "self" ])
+            )
+          );
+
           nativeBuildInputs = nativeDeps ++ (with pkgs; [ gcc git just ]);
           buildInputs = runtimeLibs;
         };
